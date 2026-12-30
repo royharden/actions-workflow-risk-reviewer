@@ -1,0 +1,8 @@
+{
+  "number": 25,
+  "base": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "head": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "path": ".github/workflows/check.yml",
+  "before": "on: pull_request\npermissions: {}\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo ok\n",
+  "patch": "--- a/.github/workflows/check.yml\n+++ b/.github/workflows/check.yml\n@@ -7 +7 @@\n-      - run: echo ok\n+      - uses: example/tool@v2\n"
+}

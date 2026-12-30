@@ -35,7 +35,6 @@ export function normalizeName(name: string): string {
   return n.toLowerCase();
 }
 
-// eslint-disable-next-line no-control-regex
 const CONTROL_CHARS = /[\u0000-\u001f\u007f-\u009f]/;
 
 /** Returns a reason when the display name is unsafe, else null. */
@@ -74,6 +73,5 @@ export function validateInputFiles(files: ReadonlyArray<{ name: string; text: st
 }
 
 function printable(name: string): string {
-  // eslint-disable-next-line no-control-regex
   return name.replace(/[\u0000-\u001f\u007f-\u009f]/g, '?').slice(0, 80);
 }

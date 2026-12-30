@@ -41,7 +41,7 @@ describe('six annotate-only gates', () => {
     "contains(github.event.pull_request.labels.*.name, 'safe-to-test') || true",
     "!contains(github.event.pull_request.labels.*.name, 'safe-to-test')",
   ])('does not read a contradictory predicate as a label gate: %s', async (condition) => {
-    const text = readRepoFile('fixtures/workflows/dev/d02-prt-label-gated.yml').replace("contains(github.event.pull_request.labels.*.name, 'safe-to-test')", condition);
+    const text = readRepoFile('fixtures/workflows/dev/d02-prt-label-gated.yml').replace("contains(github.event.pull_request.labels.*.name, 'safe-to-test')", JSON.stringify(condition));
     expect((await gated(text)).find((finding) => finding.rule === 'privileged-trigger-checkout')?.facts.gateEvidence).toEqual([]);
   });
   it('accepts a label condition on the checkout itself', async () => {

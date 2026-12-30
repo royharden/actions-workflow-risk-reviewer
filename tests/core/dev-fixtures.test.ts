@@ -58,9 +58,13 @@ const isExpectedMiss = (item: ManifestItem) => item.note.toLowerCase().startsWit
 
 async function scanAll(): Promise<Map<string, FileResult>> {
   const inputs = manifest.files.map((f) => ({ name: f.file, text: readRepoFile(`fixtures/workflows/${f.file}`) }));
-  const result = await scan(inputs, nodeHasher);
-  expect(result.inputErrors).toEqual([]);
-  return new Map(result.files.map((r) => [r.name, r]));
+  const files = new Map<string, FileResult>();
+  for (let i = 0; i < inputs.length; i += 20) {
+    const result = await scan(inputs.slice(i, i + 20), nodeHasher);
+    expect(result.inputErrors).toEqual([]);
+    for (const file of result.files) files.set(file.name, file);
+  }
+  return files;
 }
 
 let cached: Promise<Map<string, FileResult>> | undefined;

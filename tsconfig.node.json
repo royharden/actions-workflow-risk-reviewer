@@ -5,7 +5,7 @@
     "lib": ["ES2023"],
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "types": ["node"],
+    "types": ["node", "vite/client"],
     "resolveJsonModule": true,
     "isolatedModules": true,
     "moduleDetection": "force",
@@ -18,6 +18,5 @@
     "noFallthroughCasesInSwitch": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["scripts", "tests", "vite.config.ts", "vitest.config.ts"]
+  "include": ["src/vite-env.d.ts", "scripts", "tests", "vite.config.ts", "vitest.config.ts"]
 }
-

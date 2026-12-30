@@ -1,17 +1,38 @@
-# GitHub Actions Workflow Risk Reviewer
+# GitHub Actions workflow risk reviewer
 
-Source prepared for a browser workbench that reviews pasted or uploaded GitHub Actions YAML with six deterministic rules, annotated gates, source-cited explanations, bounded patch previews, human rulings and downloadable reports.
+Maintainers reviewing a workflow PR need to tell new policy issues from old findings. This local CLI reconstructs one changed workflow, cites the rule and added line, and lets a reviewer decide which comments reach a temporary local sink. No workflows execute and no comments go to GitHub.
 
-**Dirty Mode construction — runtime unverified.** Dependencies have never been installed. Type-checking, lint, tests, eval, builds, browser journeys, database migrations, edge deployment and paid model calls have never run. Static review and syntax inspection are not runtime verification. See [deferred validation](docs/DEFERRED-VALIDATION.md) and [Bolt handoff](BOLT-HANDOFF.md).
+## Try it
 
-The six rules cover unpinned actions, excessive permissions, privileged-trigger checkout, template injection, secret exposure and self-hosted runners on untrusted triggers. Findings retain fixed code-assigned severity. Gate and model triage never delete them. A passing patch means **“passes the six rules; behaviour unverified”**, not a guarantee about workflow behavior.
+Use Node 24 and npm. From this directory run `npm ci --ignore-scripts && npm run pr:demo`. The simulated reviewer approves the permissions comment on line 2 and skips the unpinned action on line 7. The sink should contain exactly one comment.
 
-After Dirty Mode closes, install with `npm install`, commit the resulting lockfile, then follow the validation commands in the deferred list. `npm run dev` opens the app; with no configuration, it uses explicit offline demonstration data. Load the six-file demo, scan, inspect gate evidence, request a hand-written example, review a fix, record a ruling and export `report.md`, `findings.json` and `fixes.patch`. Rescanning unchanged files replays rulings; edited files need review again. Fixture-only action pins are fabricated and must never be copied into production workflows.
+For a human decision, run `npm run pr:review -- fixtures/pr.json`. Check the displayed head, path, line 7 and policy against [the sample](fixtures/pr.json). Enter `approve` to post locally or press Enter to skip. Editing the PR before approval invalidates the decision. Use only synthetic files.
 
-Demo explanations are hand-written simulated examples, not model output or measurements. One deliberately invalid citation demonstrates unsupported output becoming `unsure`. Live mode requires public Supabase configuration, email sign-in, consent and a configured authenticated function. Provider secrets stay server-side. Missing configuration or a failed live call never silently substitutes demonstration answers.
+## How it works
 
-The evidence claim is deliberately bounded: the evaluation source compares per-rule precision/recall and benign/risky demotion counts on independently labelled synthetic inputs. It does not claim better detection than zizmor. [Results](results/results.md) remain pending until the evaluation runs; recorded external baseline outputs and a capped live-triage run are separate later work. Own synthetic fixtures are MIT; no external workflow corpus is vendored.
+1. [Diff reconstruction](src/pr/diff.ts) accepts a positive PR number, distinct 40-character lowercase hexadecimal base and head IDs, a workflow path, complete before text and a unified patch. Headers must match the path. Context and removed lines must match exactly. Use LF with final newlines. New files may use /dev/null. Each workflow is limited to 256 KiB. Multi-file patches, rename metadata and repository discovery are outside the contract.
+2. The [six existing rules](src/core/rules/index.ts) scan complete YAML. [Written standards and the approval gate](src/pr/review.ts) map each rule ID to a fixed comment. The first line of its evidence span must be added. The reviewer sees no source snippets in the sink. A newly relevant finding on untouched code, unresolved provenance, annotated gate or incomplete scan holds the review. An old single-line finding on an unchanged line stays off the diff.
+3. A trusted caller owns an in-memory reviewer capability. Only the exact frozen draft can be approved. Approval and posting independently reread the PR. A changed snapshot fails closed and repeat posting of the same draft returns duplicate. Local input and the host process are trusted. The tool cannot authenticate a remote user, prove a commit exists, or coordinate concurrent writers. All decisions expire when the process exits.
 
-Jev/TypeSafe is not built: the flagged-benign set is too small to establish an improvement over gates plus citation-checked generative triage. A future provider slot is documented, with no calls or dependency today.
+The optional browser workbench retains whole-file scans, patch previews, cited explanations and [ruling replay](src/core/rulings.ts). A saved ruling cannot authorize a PR post. The CLI reuses the project's MIT-licensed scanner and synthetic fixtures. See [license](LICENSE) and [fixture provenance](fixtures/THIRD-PARTY.md).
 
-See [limitations](docs/LIMITATIONS.md), [fixture conventions](docs/FIXTURES.md), [baseline capture contract](docs/BASELINES.md) and [CI activation contract](docs/CI.md). Uploaded files are parsed as data and never executed. The app does not fetch repositories, apply changes, open pull requests or push commits.
+## Measured results
+
+Measured on Windows with Node 24.22.1 and npm 11.19.1 on 30 December 2026. Run `npm run pr:eval` for the [nine synthetic PR cases](scripts/pr-cases.ts). A match pairs the same rule and case once. Line accuracy checks matched findings separately.
+
+| Method | TP / FP / FN | Precision | Recall | Exact lines |
+| --- | --- | --- | --- | --- |
+| Whole-file scanner on PR labels | 8 / 1 / 0 | 8/9 | 8/8 | 8/8 |
+| Added-line review | 8 / 0 / 0 | 8/8 | 8/8 | 8/8 |
+
+The baseline included a pre-existing action outside the change. All six rules appeared. The CLI gate rejected 8/8 stale attempts, allowed 0/8 unapproved posts and recorded 8 approved comments once each despite retries. All four ambiguity cases went to review. These fixtures also drive unit tests. The targets were at least 90% precision and recall, exact lines and zero unauthorized or stale posts.
+
+Run `npm run pr:coverage` for a separate check of the frozen whole-workflow set. Across 24 held-out files with 65 labels, the rules produced 31 true positives, 7 false positives and 1 miss (81.6% precision and 96.9% recall). Four false positives involved privileged checkout, two template injection and one secret exposure. The missed step output and its development counterpart both triggered manual review. Detection remains incomplete. See [limits](docs/LIMITATIONS.md) and [validation scope](docs/DEFERRED-VALIDATION.md).
+
+No model or external API participates in PR review. Model cost and latency per request are inapplicable. Local compute time was not benchmarked.
+
+## Operator notes
+
+Run `npm run typecheck`, `npm run lint`, `npm run check:manifest`, `npm test -- --maxWorkers=3 --minWorkers=1` and `npm run build`. The verified run passed 446 tests in 27 files. Vite warns about a large browser bundle.
+
+Exit 1 means input or source failure. Reload a consistent fixture and review again. Exit 2 means manual review is required. Check the whole workflow and resolve the uncertainty before retrying. Restarting clears the local sink. To extend policy, add a versioned rule, its written standard, positive and negative cases, then rerun both evaluations. To roll back, restore the prior release and its lockfile and reinstall with npm ci. No persistent PR storage needs migration.
