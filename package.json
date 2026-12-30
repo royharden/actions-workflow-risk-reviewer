@@ -15,7 +15,11 @@
     "lint": "eslint .",
     "test": "vitest run",
     "eval": "tsx scripts/eval.ts",
-    "check:manifest": "tsx scripts/check-manifest.ts"
+    "check:manifest": "tsx scripts/check-manifest.ts",
+    "pr:demo": "tsx scripts/pr.ts --simulate",
+    "pr:review": "tsx scripts/pr.ts",
+    "pr:eval": "tsx scripts/pr-eval.ts",
+    "pr:coverage": "tsx scripts/pr-coverage.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",

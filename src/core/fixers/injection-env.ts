@@ -31,6 +31,7 @@ function quoteAt(script: string, target: number): 'unquoted' | 'double' | null {
   return quote === "'" ? null : quote === '"' ? 'double' : 'unquoted';
 }
 export function propose(parsed: ParseOk, finding: Finding, _ctx: FixContext): Proposal {
+  void _ctx; // Shared fixer signature. Only pin proposals need configuration.
   const wf = parsed.workflow;
   const job = wf.jobs.find((item) => item.id === finding.jobId);
   const step = targetStep(parsed, finding);

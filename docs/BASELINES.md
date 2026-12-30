@@ -1,6 +1,6 @@
 # Baseline activation contract
 
-Source prepared; runtime unverified. No scanner was installed or run. No measured baseline exists. See the single [deferred validation table](DEFERRED-VALIDATION.md).
+External baseline scanners have not been measured. The PR comparison uses the existing whole-file rules. See [validation scope](DEFERRED-VALIDATION.md).
 
 The evaluator reads only workflows enumerated by `fixtures/manifest.json`. Dev and held-out each contain 24 files and are evaluated separately, one file at a time through `scanText`; the product's 20-file request limit remains in force. The evaluator checks held-out byte hashes and the canonical held-out label lock before scanning. Do not tune rules against held-out failures during construction.
 

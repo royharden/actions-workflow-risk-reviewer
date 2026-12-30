@@ -1,6 +1,6 @@
 # Deferred CI and dogfood contract
 
-No `.github/workflows/` scaffold is created in Dirty Mode. The spec's baseline workflow and zero-findings dogfood workflow are deferred intentionally. Source and test files have not been executed; see [deferred validation](DEFERRED-VALIDATION.md).
+CI remains disabled. See [local validation](DEFERRED-VALIDATION.md).
 
 At activation, verify supported Node/package versions, install dependencies with a lockfile, then run the existing package scripts for typecheck, lint, tests and production build. Validate the fixture manifest/held-out lock and run offline evaluation. Run `tsx scripts/scan-self.ts` once the repository owns actual workflow files; it refuses to claim a clean dogfood result when the directory is absent or empty, when a file is unsupported/error, or when any finding remains.
 

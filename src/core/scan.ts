@@ -88,7 +88,15 @@ async function scanFile(file: InputFile, hasher: Hasher): Promise<FileResult> {
     });
   }
   findings.sort(compareFindings);
-  return { name: file.name, fileHash, status: 'complete', coverageNotes: selfHostedCoverageNotes(parsed.workflow), findings };
+  const coverageNotes = selfHostedCoverageNotes(parsed.workflow);
+  // Deliberately conservative hints. These are not data-flow findings.
+  if (/\bsteps\b[^}\n]*\boutputs\b/i.test(file.text))
+    coverageNotes.push('template-injection: step output provenance unresolved. Review manually.');
+  if (parsed.workflow.triggers.includes('workflow_call') && /\binputs\b/i.test(file.text))
+    coverageNotes.push('template-injection: caller input trust unknown. Review manually.');
+  if (findings.some(f => f.facts.refClass === 'unknown'))
+    coverageNotes.push('privileged-trigger-checkout: unresolved ref. Review manually.');
+  return { name: file.name, fileHash, status: 'complete', coverageNotes, findings };
 }
 
 export function compareFindings(a: Finding, b: Finding): number {

@@ -4,6 +4,7 @@ import type { ParseOk } from '../parse';
 import { flow, uneditable, containsUneditable } from './types';
 import type { FixContext, Proposal } from './types';
 export function propose(parsed: ParseOk, finding: Finding, _ctx: FixContext): Proposal {
+  void _ctx; // Shared fixer signature. Only pin proposals need configuration.
   const wf = parsed.workflow;
   if (finding.jobId !== null) return { ok: false, reason: 'manual_fix' };
   const existing = getEntry(wf.root, 'permissions');
